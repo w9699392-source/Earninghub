@@ -1,0 +1,455 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Pakistan Prize Box | Mehnat ki Kamai</title>
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --primary-bg: #0A0A0A;
+            --card-bg: #1A1A1A;
+            --accent-green: #00C853;
+            --accent-gold: #F0B90B;
+            --text-main: #FFFFFF;
+            --text-dim: #AAAAAA;
+            --error: #FF5252;
+            --nav-height: 65px;
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+        body {
+            font-family: 'Poppins', Arial, sans-serif;
+            background-color: var(--primary-bg);
+            color: var(--text-main);
+            line-height: 1.6;
+            overflow-x: hidden;
+            min-height: 100vh;
+            padding-bottom: 80px;
+        }
+
+        /* Utils */
+        .hidden { display: none !important; }
+        .text-center { text-align: center; }
+        .p-20 { padding: 20px; }
+        .green { color: var(--accent-green); }
+        .gold { color: var(--accent-gold); }
+        .btn-main {
+            background: var(--accent-green);
+            color: white;
+            border: none;
+            padding: 12px 24px;
+            border-radius: 8px;
+            font-weight: 600;
+            cursor: pointer;
+            width: 100%;
+            font-size: 16px;
+            transition: transform 0.2s;
+        }
+        .btn-main:active { transform: scale(0.96); }
+        .card {
+            background: var(--card-bg);
+            border-radius: 12px;
+            padding: 15px;
+            margin-bottom: 15px;
+            border: 1px solid #333;
+        }
+
+        /* Header */
+        header {
+            background: #000;
+            padding: 15px 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            position: sticky;
+            top: 0;
+            z-index: 1000;
+            border-bottom: 2px solid var(--accent-green);
+        }
+        .logo-text { font-weight: 700; font-size: 1.2rem; color: var(--accent-green); }
+        .lang-toggle { font-size: 12px; background: #333; padding: 4px 8px; border-radius: 4px; cursor: pointer; }
+
+        /* Auth Screens */
+        .auth-container { max-width: 400px; margin: 50px auto; padding: 20px; }
+        .auth-tabs { display: flex; margin-bottom: 20px; border-bottom: 1px solid #333; }
+        .auth-tab { flex: 1; text-align: center; padding: 10px; cursor: pointer; color: var(--text-dim); }
+        .auth-tab.active { color: var(--accent-green); border-bottom: 2px solid var(--accent-green); }
+        .input-group { margin-bottom: 15px; }
+        .input-group label { display: block; margin-bottom: 5px; font-size: 14px; }
+        .input-group input {
+            width: 100%;
+            background: #222;
+            border: 1px solid #444;
+            padding: 12px;
+            color: white;
+            border-radius: 6px;
+        }
+
+        /* Bottom Nav */
+        .bottom-nav {
+            position: fixed;
+            bottom: 0;
+            width: 100%;
+            background: #000;
+            display: flex;
+            justify-content: space-around;
+            padding: 10px 0;
+            border-top: 1px solid #333;
+            z-index: 1000;
+        }
+        .nav-item { text-align: center; font-size: 10px; color: var(--text-dim); cursor: pointer; }
+        .nav-item i { display: block; font-size: 20px; margin-bottom: 2px; }
+        .nav-item.active { color: var(--accent-green); }
+
+        /* Home Page */
+        .stat-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 20px; }
+        .stat-card { background: var(--card-bg); padding: 15px; border-radius: 10px; border-left: 4px solid var(--accent-green); }
+        .stat-card h4 { font-size: 12px; color: var(--text-dim); }
+        .stat-card p { font-size: 18px; font-weight: 700; color: var(--accent-gold); }
+
+        .progress-container { background: #333; height: 10px; border-radius: 5px; margin: 10px 0; }
+        .progress-bar { background: var(--accent-green); height: 100%; border-radius: 5px; transition: width 0.3s; }
+
+        /* Tasks */
+        .task-list { display: flex; flex-direction: column; gap: 12px; }
+        .task-card {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            background: var(--card-bg);
+            padding: 15px;
+            border-radius: 10px;
+            border: 1px solid #333;
+        }
+        .task-info h3 { font-size: 15px; margin-bottom: 4px; }
+        .task-info p { font-size: 12px; color: var(--accent-gold); }
+        .task-btn {
+            background: #333;
+            color: #fff;
+            padding: 8px 15px;
+            border-radius: 5px;
+            font-size: 12px;
+            cursor: pointer;
+            border: none;
+        }
+        .task-btn.active { background: var(--accent-green); }
+        .task-btn.locked { opacity: 0.5; cursor: not-allowed; }
+
+        /* Games/Task Overlays */
+        .overlay {
+            position: fixed;
+            top: 0; left: 0; width: 100%; height: 100%;
+            background: rgba(0,0,0,0.95);
+            z-index: 2000;
+            padding: 20px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            text-align: center;
+        }
+        .close-overlay { position: absolute; top: 20px; right: 20px; font-size: 24px; cursor: pointer; }
+
+        /* Catch Coin Game */
+        #coin-game-area { width: 300px; height: 300px; background: #111; position: relative; border: 2px solid #333; margin: 20px 0; overflow: hidden; }
+        #game-coin {
+            width: 40px; height: 40px; background: gold; border-radius: 50%;
+            position: absolute; display: flex; align-items: center; justify-content: center;
+            font-weight: bold; color: black; cursor: pointer; font-size: 20px;
+        }
+
+        /* Prize Box */
+        .prize-box-container { margin: 40px auto; width: 200px; height: 200px; position: relative; }
+        .box-img { width: 100%; transition: transform 0.3s; }
+        .shake { animation: shake 0.5s infinite; }
+        @keyframes shake {
+            0% { transform: rotate(0deg); }
+            25% { transform: rotate(5deg); }
+            50% { transform: rotate(0deg); }
+            75% { transform: rotate(-5deg); }
+            100% { transform: rotate(0deg); }
+        }
+
+        /* Leaderboard */
+        .lb-row { display: flex; justify-content: space-between; padding: 10px; border-bottom: 1px solid #333; font-size: 14px; }
+        .lb-row.me { background: #004d40; }
+
+        /* Ads */
+        .ad-banner { background: #111; border: 1px dashed #444; padding: 15px; margin: 15px 0; text-align: center; color: #666; font-size: 12px; }
+
+        /* Urdu Support */
+        body.urdu { direction: rtl; text-align: right; }
+        body.urdu .nav-item i { direction: ltr; }
+
+        /* Sidebar Menu */
+        .sidebar {
+            position: fixed; top: 0; left: -280px; width: 280px; height: 100%;
+            background: #111; z-index: 3000; transition: left 0.3s;
+            padding: 20px; border-right: 1px solid var(--accent-green);
+        }
+        .sidebar.open { left: 0; }
+        .sidebar-link { display: block; padding: 15px 0; border-bottom: 1px solid #222; color: white; text-decoration: none; font-size: 16px; }
+        .sidebar-overlay {
+            position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+            background: rgba(0,0,0,0.5); z-index: 2900; display: none;
+        }
+        
+        /* Withdrawal Modal */
+        .modal { padding: 20px; background: #1A1A1A; border-radius: 15px; border: 1px solid var(--accent-green); width: 90%; max-width: 400px; }
+
+        /* Quiz Styles */
+        .quiz-q { font-size: 18px; margin-bottom: 20px; }
+        .quiz-options { display: grid; gap: 10px; width: 100%; }
+        .quiz-opt { background: #333; padding: 12px; border-radius: 8px; cursor: pointer; }
+        .quiz-opt:hover { background: #444; }
+
+        /* Memory Game */
+        .memory-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 5px; margin-top: 15px; }
+        .memory-card { height: 60px; background: var(--accent-green); border-radius: 4px; display: flex; align-items: center; justify-content: center; font-size: 24px; cursor: pointer; color: transparent; }
+        .memory-card.flipped { color: #000; background: #fff; }
+
+        /* Withdraw Form */
+        .withdraw-info { font-size: 13px; color: var(--text-dim); margin-bottom: 10px; }
+
+    </style>
+</head>
+<body>
+
+    <!-- SIDEBAR -->
+    <div id="sidebar-overlay" class="sidebar-overlay" onclick="toggleMenu()"></div>
+    <div id="sidebar" class="sidebar">
+        <h2 class="green">Menu</h2>
+        <a href="#" class="sidebar-link" onclick="showPage('home')">🏠 Home</a>
+        <a href="#" class="sidebar-link" onclick="showPage('tasks')">📝 Tasks</a>
+        <a href="#" class="sidebar-link" onclick="showPage('prize')">🎁 Prize Box</a>
+        <a href="#" class="sidebar-link" onclick="showPage('referral')">👥 Referral</a>
+        <a href="#" class="sidebar-link" onclick="showPage('leaderboard')">🏆 Leaderboard</a>
+        <a href="#" class="sidebar-link" onclick="showPage('withdraw')">💰 Withdraw</a>
+        <div style="margin-top: 30px;">
+            <a href="#" class="sidebar-link" onclick="showPage('faq')">❓ FAQ</a>
+            <a href="#" class="sidebar-link" onclick="showPage('about')">ℹ️ About</a>
+            <a href="#" class="sidebar-link" onclick="showPage('contact')">📞 Contact</a>
+            <a href="#" class="sidebar-link" onclick="showPage('privacy')">🔒 Privacy</a>
+            <a href="#" class="sidebar-link" onclick="logout()" style="color: var(--error);">🚪 Logout</a>
+        </div>
+    </div>
+
+    <!-- HEADER -->
+    <header id="main-header" class="hidden">
+        <div onclick="toggleMenu()" style="cursor:pointer; font-size: 24px;">☰</div>
+        <div class="logo-text">PP BOX</div>
+        <div class="lang-toggle" onclick="toggleLanguage()" id="lang-btn">اردو</div>
+    </header>
+
+    <!-- AUTH SECTION -->
+    <section id="auth-screen">
+        <div class="auth-container">
+            <h1 class="text-center green" style="margin-bottom: 5px;">Pakistan Prize Box</h1>
+            <p class="text-center" style="font-size: 12px; margin-bottom: 30px;">Mehnat ki Kamai - 100% Halal</p>
+            
+            <div class="auth-tabs">
+                <div id="tab-login" class="auth-tab active" onclick="switchAuth('login')">Login</div>
+                <div id="tab-register" class="auth-tab" onclick="switchAuth('register')">Register</div>
+            </div>
+
+            <div id="login-form">
+                <div class="input-group">
+                    <label>Email Address</label>
+                    <input type="email" id="login-email" placeholder="name@example.com">
+                </div>
+                <div class="input-group">
+                    <label>Password</label>
+                    <input type="password" id="login-pass" placeholder="••••••••">
+                </div>
+                <button class="btn-main" onclick="handleLogin()">Sign In</button>
+            </div>
+
+            <div id="register-form" class="hidden">
+                <div class="input-group">
+                    <label>Full Name</label>
+                    <input type="text" id="reg-name" placeholder="Enter name">
+                </div>
+                <div class="input-group">
+                    <label>Email Address</label>
+                    <input type="email" id="reg-email" placeholder="Email">
+                </div>
+                <div class="input-group">
+                    <label>Password</label>
+                    <input type="password" id="reg-pass" placeholder="Create password">
+                </div>
+                <div class="input-group">
+                    <label>Referral Code (Optional)</label>
+                    <input type="text" id="reg-ref" placeholder="Referral code">
+                </div>
+                <button class="btn-main" onclick="handleRegister()">Create Account</button>
+            </div>
+        </div>
+    </section>
+
+    <!-- MAIN CONTENT -->
+    <main id="app-content" class="hidden">
+        
+        <!-- HOME PAGE -->
+        <section id="page-home" class="page p-20">
+            <h2 id="welcome-msg">Welcome, User! 👋</h2>
+            <div class="ad-banner">SPONSORED AD (728x90)</div>
+
+            <div class="stat-grid">
+                <div class="stat-card">
+                    <h4>⭐ Points</h4>
+                    <p id="stat-points">0</p>
+                </div>
+                <div class="stat-card">
+                    <h4>💰 Balance</h4>
+                    <p>Rs. <span id="stat-balance">0</span></p>
+                </div>
+                <div class="stat-card">
+                    <h4>🎁 Prize Boxes</h4>
+                    <p id="stat-boxes">0</p>
+                </div>
+                <div class="stat-card">
+                    <h4>👥 Referrals</h4>
+                    <p id="stat-referrals">0</p>
+                </div>
+            </div>
+
+            <div class="card">
+                <div style="display:flex; justify-content:space-between; font-size:13px;">
+                    <span>Next Prize Box Progress</span>
+                    <span id="progress-text">0/500 Pts</span>
+                </div>
+                <div class="progress-container">
+                    <div class="progress-bar" id="prize-progress" style="width: 0%"></div>
+                </div>
+                <button class="btn-main" style="margin-top:10px;" onclick="showPage('prize')">Open Prize Box</button>
+            </div>
+
+            <div class="card" id="daily-bonus-card">
+                <h4 class="gold">🎁 Daily Bonus</h4>
+                <p style="font-size: 13px;">Claim Rs. 5 today just for visiting!</p>
+                <button class="btn-main" id="claim-daily-btn" onclick="claimDailyBonus()" style="margin-top:10px; background:#444;">Claim Now</button>
+            </div>
+
+            <h3 style="margin: 20px 0 10px;">Quick Tasks</h3>
+            <div id="home-tasks-preview" class="task-list">
+                <!-- Mini cards injected via JS -->
+            </div>
+            
+            <div class="ad-banner">SPONSORED AD (300x250)</div>
+
+            <h3 style="margin: 20px 0 10px;">Recent Withdrawals</h3>
+            <div id="withdrawal-ticker" class="card" style="font-size: 12px; color: var(--text-dim);">
+                <div>Ali R. - Rs. 15,000 via JazzCash ✅</div>
+                <div>Sana K. - Rs. 18,200 via EasyPaisa ✅</div>
+                <div>Hamza - Rs. 15,000 via Bank Transfer ✅</div>
+            </div>
+        </section>
+
+        <!-- TASKS PAGE -->
+        <section id="page-tasks" class="page p-20 hidden">
+            <h2 class="green">Available Tasks</h2>
+            <p style="font-size: 13px; color: var(--text-dim); margin-bottom: 20px;">Complete tasks to earn points. 100 Points = Rs. 10.</p>
+            
+            <div id="task-list-container" class="task-list">
+                <!-- Tasks injected via JS -->
+            </div>
+        </section>
+
+        <!-- PRIZE BOX PAGE -->
+        <section id="page-prize" class="page p-20 hidden">
+            <h2 class="text-center gold">Prize Box</h2>
+            <div class="prize-box-container text-center">
+                <img src="https://cdn-icons-png.flaticon.com/512/679/679821.png" alt="Box" class="box-img" id="prize-box-img">
+            </div>
+            <div class="text-center">
+                <p id="box-status">Need 500 points to open</p>
+                <button class="btn-main" id="open-box-btn" onclick="tryOpenBox()" style="margin-top:20px; max-width:200px;">OPEN BOX</button>
+            </div>
+            <div class="card" style="margin-top: 30px;">
+                <h4>Recent Wins</h4>
+                <div id="recent-wins" style="font-size: 13px;">
+                    You haven't won anything yet today.
+                </div>
+            </div>
+        </section>
+
+        <!-- LEADERBOARD PAGE -->
+        <section id="page-leaderboard" class="page p-20 hidden">
+            <h2 class="green">Top Earners</h2>
+            <div class="card" style="padding: 0;">
+                <div class="lb-row" style="font-weight: bold; background: #222;">
+                    <span>Rank</span>
+                    <span>User</span>
+                    <span>Points</span>
+                </div>
+                <div id="leaderboard-data"></div>
+            </div>
+        </section>
+
+        <!-- WITHDRAW PAGE -->
+        <section id="page-withdraw" class="page p-20 hidden">
+            <h2 class="green">Withdraw Money</h2>
+            <div class="card">
+                <p>Available Balance: <strong class="gold">Rs. <span id="withdraw-balance">0</span></strong></p>
+                <p>Referrals: <strong id="withdraw-refs">0/5</strong></p>
+            </div>
+
+            <div id="withdraw-lock-msg" class="card" style="border-color: var(--error);">
+                <p id="lock-reason">❌ Minimum withdrawal is Rs. 15,000 and 5 referrals are required.</p>
+            </div>
+
+            <div id="withdraw-form" class="hidden">
+                <div class="input-group">
+                    <label>Method</label>
+                    <select id="wd-method" style="width: 100%; background: #222; color: white; padding: 12px; border-radius: 6px; border: 1px solid #444;">
+                        <option>JazzCash</option>
+                        <option>EasyPaisa</option>
+                        <option>Bank Transfer</option>
+                    </select>
+                </div>
+                <div class="input-group">
+                    <label>Account Number</label>
+                    <input type="text" id="wd-account" placeholder="03XXXXXXXXX">
+                </div>
+                <div class="input-group">
+                    <label>Account Title</label>
+                    <input type="text" id="wd-title" placeholder="Full Name">
+                </div>
+                <div class="input-group">
+                    <label>Amount (Rs.)</label>
+                    <input type="number" id="wd-amount" placeholder="Min 15000">
+                </div>
+                <button class="btn-main" onclick="handleWithdraw()">Submit Request</button>
+            </div>
+        </section>
+
+        <!-- REFERRAL PAGE -->
+        <section id="page-referral" class="page p-20 hidden">
+            <h2 class="green">Refer & Earn</h2>
+            <div class="card text-center">
+                <p>Earn 25 Points for every friend who joins!</p>
+                <div style="background: #000; padding: 15px; margin: 15px 0; border: 1px dashed var(--accent-green); font-size: 20px; letter-spacing: 2px;">
+                    <strong id="my-ref-code">REF123</strong>
+                </div>
+                <button class="btn-main" onclick="copyReferral()">Copy Code</button>
+            </div>
+        </section>
+
+        <!-- INFO PAGES -->
+        <section id="page-faq" class="page p-20 hidden">
+            <h2>FAQ</h2>
+            <div class="card">
+                <strong>Is this Halal?</strong>
+                <p>Yes, users earn by completing real micro-tasks. No betting involved.</p>
+            </div>
+            <div class="card">
+                <strong>Minimum Withdrawal?</strong>
+                <p>Rs. 15,000. This ensures only dedicated users get paid from our advertising pool.</p>
+            </div>
+        </section>
+
+        <section id="page-privacy" class="page p-20 hidden">
+            <h2>Privacy Policy</h2>
+            <p>We respect your privacy. All data is
